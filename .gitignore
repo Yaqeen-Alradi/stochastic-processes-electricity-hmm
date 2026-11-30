@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Raw and generated datasets
+data/raw/*
+!data/raw/.gitkeep
+
+data/processed/*.csv
+!data/processed/.gitkeep
