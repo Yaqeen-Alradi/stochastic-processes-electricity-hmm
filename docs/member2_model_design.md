@@ -9,7 +9,7 @@
 2. The mean is higher than the median (right-skewed), which suggests short, high-consumption peak periods.
 3. Household consumption moves through persistent regimes (night, normal activity, peak). Each regime lasts for a period of time, which is what hidden-state transitions model.
 4. N = 2 would merge normal activity with another regime. N >= 4 would produce states that are hard to distinguish with only three observation symbols.
-5. If time allows, N = 2 and N = 3 can be compared using the final log-likelihood.
+
 
 ## Expected meaning of each hidden state
 | State | Meaning | Expected dominant observation |
