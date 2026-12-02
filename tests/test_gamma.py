@@ -2,7 +2,7 @@ import sys, os
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src"))
 
 import numpy as np
-from gamma_xi import compute_gamma, verify_gamma
+from gamma import compute_gamma, verify_gamma
 
 
 def simple_forward_backward(pi, A, B, obs):
