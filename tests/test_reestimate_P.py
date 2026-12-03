@@ -3,7 +3,6 @@ from src.reestimate_P import reestimate_P
 
 
 def _forward_backward(pi, P, E, obs):
-    """Tiny reference implementation, only used to build test inputs."""
     T, N = len(obs), len(pi)
     alpha = np.zeros((T, N)); beta = np.ones((T, N))
     alpha[0] = pi * E[:, obs[0]]
