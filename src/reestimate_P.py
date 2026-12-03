@@ -1,23 +1,8 @@
-"""Baum-Welch re-estimation of the transition matrix P (Project 2, R4 - Re-estimation 1).
-
-    a_ij_new = sum_t xi_t(i, j) / sum_t gamma_t(i),   t = 1 .. T-1
-"""
 import numpy as np
 
 
 def reestimate_P(xis, gammas, eps=1e-12):
-    """
-    Parameters
-    ----------
-    xis    : list of arrays, each (T_k - 1, N, N)  -> xi_t(i, j) for sequence k
-    gammas : list of arrays, each (T_k, N)         -> gamma_t(i) for sequence k
-             (a single array is also accepted for one sequence)
-    eps    : guards against division by zero for states never visited
-
-    Returns
-    -------
-    P_new : (N, N) array, every row sums to 1
-    """
+  
     if isinstance(xis, np.ndarray) and xis.ndim == 3:
         xis, gammas = [xis], [gammas]
 
