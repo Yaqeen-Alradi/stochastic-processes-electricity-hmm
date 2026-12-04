@@ -1,47 +1,59 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+
 import numpy as np
-from src.reestimate_P import reestimate_P
+from forward import forward
+from backward import backward
+from gamma import compute_gamma
+from xi import compute_xi
+from reestimate_P import reestimate_P
 
 
-def _forward_backward(pi, P, E, obs):
-    T, N = len(obs), len(pi)
-    alpha = np.zeros((T, N)); beta = np.ones((T, N))
-    alpha[0] = pi * E[:, obs[0]]
-    for t in range(1, T):
-        alpha[t] = (alpha[t - 1] @ P) * E[:, obs[t]]
-    for t in range(T - 2, -1, -1):
-        beta[t] = P @ (E[:, obs[t + 1]] * beta[t + 1])
-    like = alpha[-1].sum()
-    gamma = alpha * beta / like
-    xi = np.zeros((T - 1, N, N))
-    for t in range(T - 1):
-        xi[t] = alpha[t][:, None] * P * (E[:, obs[t + 1]] * beta[t + 1])[None, :] / like
-    return gamma, xi
-
-
-def _toy():
+def toy_model():
     pi = np.array([0.5, 0.3, 0.2])
     P = np.array([[0.7, 0.2, 0.1], [0.3, 0.5, 0.2], [0.2, 0.3, 0.5]])
     E = np.array([[0.7, 0.2, 0.1], [0.2, 0.6, 0.2], [0.1, 0.2, 0.7]])
+    return P, E, pi
+
+
+def run_pipeline(P, E, pi, obs):
+    """Real team pipeline: forward -> backward -> gamma -> xi."""
+    alpha, c, _ = forward(P, E, pi, obs)
+    beta = backward(P, E, obs, c)
+    gamma = compute_gamma(alpha, beta)
+    xi = compute_xi(alpha, beta, P, E, obs, c)
+    return gamma, xi
+
+
+def make_sequences():
     rng = np.random.default_rng(0)
-    seqs = [rng.integers(0, 3, size=50) for _ in range(3)]
-    return pi, P, E, seqs
+    return [rng.integers(0, 3, size=50) for _ in range(3)]
 
 
 def test_rows_sum_to_one_and_valid_range():
-    pi, P, E, seqs = _toy()
-    gx = [_forward_backward(pi, P, E, o) for o in seqs]
-    P_new = reestimate_P([x for _, x in gx], [g for g, _ in gx])
+    P, E, pi = toy_model()
+    results = [run_pipeline(P, E, pi, obs) for obs in make_sequences()]
+    P_new = reestimate_P([xi for _, xi in results], [g for g, _ in results])
     assert np.allclose(P_new.sum(axis=1), 1.0)
     assert np.all((P_new >= 0) & (P_new <= 1))
 
 
 def test_xi_gamma_consistency():
-    pi, P, E, seqs = _toy()
-    gamma, xi = _forward_backward(pi, P, E, seqs[0])
+    P, E, pi = toy_model()
+    gamma, xi = run_pipeline(P, E, pi, make_sequences()[0])
     assert np.allclose(xi.sum(axis=2), gamma[:-1])
 
 
 def test_single_sequence_input():
-    pi, P, E, seqs = _toy()
-    gamma, xi = _forward_backward(pi, P, E, seqs[0])
+    P, E, pi = toy_model()
+    gamma, xi = run_pipeline(P, E, pi, make_sequences()[0])
     assert np.allclose(reestimate_P(xi, gamma), reestimate_P([xi], [gamma]))
+
+
+if __name__ == "__main__":
+    test_rows_sum_to_one_and_valid_range()
+    test_xi_gamma_consistency()
+    test_single_sequence_input()
+    print("All reestimate_P tests passed")
