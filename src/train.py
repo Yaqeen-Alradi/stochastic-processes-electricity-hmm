@@ -6,16 +6,16 @@ import numpy as np
 import pandas as pd
 import matplotlib
 
-matplotlib.use("Agg")  # save the figure to a file (no popup window needed)
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# Teammates' functions
-from forward import forward  # Member 3
-from backward import backward  # Member 4
-from gamma import compute_gamma  # Member 5
-from xi import compute_xi  # Member 6
-from reestimate_P import reestimate_P  # Member 7
-from reestimate_E_pi import reestimate_E, reestimate_pi  # Member 8
+# functions
+from forward import forward
+from backward import backward
+from gamma import compute_gamma
+from xi import compute_xi
+from reestimate_P import reestimate_P
+from reestimate_E_pi import reestimate_E, reestimate_pi
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OBS_FILE = BASE_DIR / "data" / "processed" / "electricity_observations.csv"
@@ -24,7 +24,7 @@ PLOT_FILE = BASE_DIR / "docs" / "loglik_plot.png"
 RESULT_FILE = BASE_DIR / "docs" / "trained_params.json"
 
 # ---------------------------------------------------------------
-# Stopping criterion (report this in the documentation)
+# Stopping criterion
 #   Stop when the improvement of the log-likelihood between two
 #   consecutive iterations is smaller than TOL, or when MAX_ITER
 #   iterations have been reached.
@@ -59,8 +59,7 @@ def baum_welch(obs, P, E, pi, max_iter=MAX_ITER, tol=TOL, verbose=True):
             print(f"Iteration {it:4d} | log-likelihood = {loglik:.4f}")
 
         # ---------------- convergence check ----------------
-        # (done before the M-step so the last logged value belongs
-        #  to the parameters we return)
+
         if it > 1:
             improvement = loglik - log_likelihoods[-2]
             if improvement < -1e-6:
@@ -85,7 +84,7 @@ def baum_welch(obs, P, E, pi, max_iter=MAX_ITER, tol=TOL, verbose=True):
 
 
 def plot_loglik(log_likelihoods, path=PLOT_FILE, title="Baum-Welch Convergence"):
-    """Plot log-likelihood versus iteration number and save it."""
+    """Plot log-likelihood versus iteration number ."""
     plt.figure(figsize=(7, 4))
     plt.plot(range(1, len(log_likelihoods) + 1), log_likelihoods,
              marker="o", markersize=3)
