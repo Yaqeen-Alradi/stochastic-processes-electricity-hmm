@@ -1,0 +1,19 @@
+{
+  "train_loglik_per_obs": -0.22870424908101333,
+  "new_days_used": 30,
+  "mean_loglik_per_obs": {
+    "real": -0.24743609685475784,
+    "shuffled": -2.3771793638777674,
+    "random": -2.6666794017578783
+  },
+  "days_real_beats_both": 30,
+  "viterbi_day": "2008-05-15",
+  "viterbi_logprob": -340.55804422282336,
+  "viterbi_match_with_symbols": 0.9951388888888889,
+  "viterbi_state_counts": [
+    562,
+    623,
+    255
+  ],
+  "viterbi_switches": 64
+}
